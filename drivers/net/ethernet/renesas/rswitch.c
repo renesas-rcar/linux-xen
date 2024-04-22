@@ -3093,6 +3093,18 @@ static int rswitch_do_ioctl(struct net_device *ndev, struct ifreq *req, int cmd)
 	return -EOPNOTSUPP;
 }
 
+static int rswitch_get_phys_port_name(struct net_device *ndev,
+				      char *name, size_t len)
+{
+	struct rswitch_device *rdev = netdev_priv(ndev);
+
+	if (!rdev->etha)
+		return -EOPNOTSUPP;
+
+	snprintf(name, len, "tsn%d", rdev->etha->index);
+	return 0;
+}
+
 static int rswitch_port_get_port_parent_id(struct net_device *ndev,
 					  struct netdev_phys_item_id *ppid)
 {
@@ -3113,6 +3125,7 @@ const struct net_device_ops rswitch_netdev_ops = {
 	.ndo_validate_addr = eth_validate_addr,
 	.ndo_set_mac_address = eth_mac_addr,
 	.ndo_get_port_parent_id = rswitch_port_get_port_parent_id,
+	.ndo_get_phys_port_name = rswitch_get_phys_port_name,
 	.ndo_setup_tc           = rswitch_setup_tc,
 };
 
