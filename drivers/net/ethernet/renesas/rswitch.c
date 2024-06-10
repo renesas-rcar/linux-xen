@@ -1013,10 +1013,6 @@ struct rswitch_ipv4_multi_route {
 };
 #endif
 
-static int num_ndev = 3;
-module_param(num_ndev, int, 0644);
-MODULE_PARM_DESC(num_ndev, "Number of creating network devices");
-
 static int num_etha_ports = 3;
 module_param(num_etha_ports, int, 0644);
 MODULE_PARM_DESC(num_etha_ports, "Number of using ETHA ports");
@@ -4847,7 +4843,7 @@ static int rswitch_init(struct rswitch_private *priv)
 	/* Hardware initializations */
 	if (!parallel_mode)
 		rswitch_clock_enable(priv);
-	for (i = 0; i < num_ndev; i++)
+	for (i = 0; i < num_etha_ports; i++)
 		rswitch_etha_read_mac_address(&priv->etha[i]);
 	rswitch_reset(priv);
 	err = rswitch_gwca_hw_init(priv);
@@ -4872,7 +4868,7 @@ static int rswitch_init(struct rswitch_private *priv)
 		goto netevent_wq_destroy;
 	}
 
-	for (i = 0; i < num_ndev; i++) {
+	for (i = 0; i < num_etha_ports; i++) {
 		err = rswitch_ndev_create(priv, i, false);
 		if (err < 0)
 			goto forward_wq_destroy;
@@ -4915,7 +4911,7 @@ static int rswitch_init(struct rswitch_private *priv)
 	}
 
 	if (!parallel_mode)
-		for (i = 0; i < num_ndev; i++) {
+		for (i = 0; i < num_etha_ports; i++) {
 			err = register_netdev(priv->rmon_dev[i]->ndev);
 			if (err)
 				goto forward_wq_destroy;
@@ -4936,7 +4932,7 @@ out:
 	list_for_each_entry_safe(rdev, tmp, &priv->rdev_list, list)
 		rswitch_ndev_unregister(rdev, -1);
 
-	for (i = 0; i < num_ndev; i++) {
+	for (i = 0; i < num_etha_ports; i++) {
 		if (priv->rmon_dev[i])
 			rswitch_ndev_unregister(priv->rmon_dev[i], i);
 	}
@@ -5250,10 +5246,8 @@ static int renesas_eth_sw_probe(struct platform_device *pdev)
 	if (!parallel_mode)
 		parallel_mode = of_property_read_bool(pdev->dev.of_node, "parallel_mode");
 
-	if (parallel_mode) {
-		num_ndev = 1;
+	if (parallel_mode)
 		num_etha_ports = 1;
-	}
 
 	priv->ptp_priv->parallel_mode = parallel_mode;
 
@@ -5537,7 +5531,7 @@ static int __maybe_unused rswitch_resume(struct device *dev)
 	}
 	read_unlock(&priv->rdev_list_lock);
 
-	if (err == num_ndev) {
+	if (err == num_etha_ports) {
 		rswitch_gwca_ts_queue_free(priv);
 		rswitch_desc_free(priv);
 
