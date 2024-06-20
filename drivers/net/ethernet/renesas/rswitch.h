@@ -179,6 +179,9 @@ struct rswitch_etha {
 	u8 mac_addr[MAX_ADDR_LEN];
 	int link;
 	int speed;
+	bool needs_usgmii_serdes_check;
+	struct delayed_work usgmii_serdes_check_work;
+	int usgmii_serdes_check_retries;
 };
 
 struct rswitch_gwca_chain {
