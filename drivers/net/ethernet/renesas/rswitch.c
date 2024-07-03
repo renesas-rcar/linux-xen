@@ -4745,6 +4745,8 @@ static void rswitch_fwd_init(struct rswitch_private *priv)
 	}
 	
 	list_for_each_entry(rdev, &priv->rdev_list, list){
+		if (!rdev->etha || !rdev->etha->enabled)
+			continue;
 		rswitch_mfwd_set_port_based(priv, rdev->port, rdev->rx_learning_chain);
 	}
 
