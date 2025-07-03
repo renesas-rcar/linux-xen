@@ -1155,8 +1155,10 @@ static int rtsn_probe(struct platform_device *pdev)
 	priv->ndev = ndev;
 
 	priv->ptp_priv = rtsn_ptp_alloc(pdev);
-	if (!priv->ptp_priv)
+	if (!priv->ptp_priv) {
 		ret = -ENOMEM;
+		goto error_free;
+	}
 
 	priv->addr = devm_ioremap_resource(&pdev->dev, res);
 	if (IS_ERR(priv->addr))
@@ -1211,6 +1213,7 @@ static int rtsn_probe(struct platform_device *pdev)
 out_reg_ndev:
 	unregister_netdev(ndev);
 	netif_napi_del(&priv->napi);
+error_free:
 	free_netdev(ndev);
 	return ret;
 }
