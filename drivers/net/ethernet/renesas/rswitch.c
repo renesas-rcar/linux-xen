@@ -5032,13 +5032,16 @@ static int rswitch_init(struct rswitch_private *priv)
 			if (err)
 				goto forward_wq_destroy;
 
-			err = rswitch_mii_register(rdev);
-			if (err)
-				goto forward_wq_destroy;
+			/* Only setup MII and PHY in normal mode (not parallel_mode) */
+			if (!parallel_mode) {
+				err = rswitch_mii_register(rdev);
+				if (err)
+					goto forward_wq_destroy;
 
-			err = rswitch_phy_init(rdev);
-			if (err)
-				goto forward_wq_destroy;
+				err = rswitch_phy_init(rdev);
+				if (err)
+					goto forward_wq_destroy;
+			}
 		}
 	}
 
