@@ -122,10 +122,12 @@ static int rswitch_vmq_front_ndev_register(struct rswitch_device *rdev,
 
 	netif_napi_add(ndev, &rdev->napi, rswitch_poll);
 
-	if (!mac)
+	if (!mac) {
 		eth_hw_addr_random(ndev);
-	else
-		ether_addr_copy(ndev->dev_addr, mac);
+	} else {
+		eth_hw_addr_set(ndev, mac);
+		ndev->addr_assign_type = NET_ADDR_PERM;
+    }
 
 	err = rswitch_rxdmac_init(ndev, rdev->priv, rx_chain_num);
 	if (err < 0)
